@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luyện Viết Chính Tả Cùng Chí</title>
+    <title>Ứng Dụng Luyện Viết Chính Tả</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -51,9 +51,7 @@
             color: var(--primary);
         }
 
-        .section {
-            margin-bottom: 18px;
-        }
+        .section { margin-bottom: 18px; }
 
         label {
             display: block;
@@ -72,59 +70,28 @@
             background: #fff;
         }
 
-        input[type="text"]:focus, textarea:focus, input[type="number"]:focus, select:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-
         textarea {
             height: 170px;
             line-height: 1.5;
             resize: vertical;
         }
 
-        .settings-row {
+        .settings-row, .saved-row, .save-input-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 18px;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
-        .setting-item {
-            flex: 1;
-            min-width: 130px;
-        }
+        .setting-item { flex: 1; min-width: 130px; }
+        .saved-row select, .save-input-row input { flex: 1; min-width: 180px; }
 
         .saved-lessons-box {
             background: #f1f5f9;
             padding: 14px;
             border-radius: 8px;
             border: 1px solid var(--border);
-            margin-bottom: 18px;
-        }
-
-        .saved-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .saved-row select {
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .save-input-row {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-
-        .save-input-row input {
-            flex: 1;
-            min-width: 180px;
+            margin-bottom: 16px;
         }
 
         .btn {
@@ -138,34 +105,17 @@
             font-size: 0.93rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
             color: white;
             white-space: nowrap;
         }
 
-        .btn:active { transform: scale(0.98); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
         .btn-primary { background-color: var(--primary); }
-        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
-
         .btn-secondary { background-color: var(--secondary); }
-        .btn-secondary:hover:not(:disabled) { background-color: #334155; }
-
         .btn-success { background-color: var(--success); }
-        .btn-success:hover:not(:disabled) { background-color: #15803d; }
-
         .btn-warning { background-color: var(--warning); }
-        .btn-warning:hover:not(:disabled) { background-color: #b45309; }
-
         .btn-danger { background-color: var(--danger); }
-        .btn-danger:hover:not(:disabled) { background-color: #b91c1c; }
-
-        .btn-full {
-            width: 100%;
-            padding: 12px;
-            font-size: 1rem;
-        }
+        .btn-full { width: 100%; padding: 12px; font-size: 1rem; }
 
         .status-box {
             background: #eff6ff;
@@ -176,7 +126,6 @@
             text-align: center;
             margin-bottom: 18px;
             font-weight: 600;
-            font-size: 1.05rem;
         }
 
         .controls-grid {
@@ -186,17 +135,10 @@
             margin-bottom: 16px;
         }
 
-        .controls-grid .btn-wide {
-            grid-column: span 2;
-        }
-
+        .controls-grid .btn-wide { grid-column: span 2; }
         .hidden { display: none !important; }
 
-        .note {
-            font-size: 0.85rem;
-            color: #64748b;
-            margin-top: 6px;
-        }
+        .note { font-size: 0.85rem; color: #64748b; margin-top: 6px; }
 
         .result-box {
             background: #f1f5f9;
@@ -206,7 +148,6 @@
             white-space: pre-line;
             line-height: 1.6;
             margin-top: 14px;
-            font-size: 1rem;
         }
 
         @media (max-width: 480px) {
@@ -218,9 +159,8 @@
 <body>
 
 <div class="container">
-    <h1>Luyện Viết Chính Tả Cùng Chí</h1>
+    <h1>Luyện Viết Chính Tả</h1>
 
-    <!-- Cài đặt giọng đọc -->
     <div class="settings-row">
         <div class="setting-item">
             <label for="voiceSelect">Giọng đọc:</label>
@@ -241,45 +181,34 @@
         </div>
     </div>
 
-    <!-- Khu vực chọn & nhập bài khóa -->
     <div id="inputSection" class="section">
-        <!-- Danh sách bài đã lưu -->
         <div class="saved-lessons-box">
-            <label for="savedLessonsSelect">📚 Chọn bài đã lưu:</label>
+            <label for="savedLessonsSelect">📚 Chọn bài (Kho GitHub + Máy này):</label>
             <div class="saved-row">
                 <select id="savedLessonsSelect">
-                    <option value="">-- Chưa có bài nào được lưu --</option>
+                    <option value="">-- Đang tải lessons.json... --</option>
                 </select>
-                <button id="loadLessonBtn" class="btn btn-primary" type="button">Tải bài</button>
-                <button id="deleteLessonBtn" class="btn btn-danger" type="button">Xóa</button>
+                <button id="deleteLessonBtn" class="btn btn-danger" type="button">Xóa (Máy này)</button>
             </div>
+            <p class="note" id="syncStatus">Đang đồng bộ danh sách từ GitHub...</p>
         </div>
 
-        <!-- Tên bài & lưu -->
-        <label for="lessonTitle">Tên bài học (để lưu lại cho lần sau):</label>
+        <label for="lessonTitle">Tên bài học (lưu tạm trên máy này):</label>
         <div class="save-input-row">
-            <input type="text" id="lessonTitle" placeholder="Ví dụ: Bài 1 - Giao tiếp cơ bản">
-            <button id="saveLessonBtn" class="btn btn-success" type="button">💾 Lưu bài này</button>
+            <input type="text" id="lessonTitle" placeholder="Ví dụ: Bài 3 - Ôn tập">
+            <button id="saveLessonBtn" class="btn btn-success" type="button">💾 Lưu máy này</button>
         </div>
 
         <label for="lessonText">Nội dung bài khóa (mỗi câu 1 dòng):</label>
-        <textarea id="lessonText" placeholder="Ví dụ:
-Hello, how are you today?
-I am practicing my English dictation skills.
-Every line will be read as a separate sentence."></textarea>
-        <p class="note">Mẹo: Dữ liệu được lưu ngay trên trình duyệt của bạn. Nhấn Enter xuống dòng để tách từng câu.</p>
+        <textarea id="lessonText" placeholder="Chọn bài ở trên hoặc dán văn bản mới..."></textarea>
 
         <div style="margin-top: 14px;">
             <button id="startBtn" class="btn btn-primary btn-full">▶ Bắt đầu luyện nghe & viết</button>
         </div>
     </div>
 
-    <!-- Khu vực điều khiển khi đang làm bài -->
     <div id="practiceSection" class="hidden">
-        <div class="status-box" id="statusBox">
-            Đang ở câu: 1 / 1
-        </div>
-
+        <div class="status-box" id="statusBox">Đang ở câu: 1 / 1</div>
         <div class="controls-grid">
             <button id="listenBtn" class="btn btn-primary">🔊 Nghe câu này</button>
             <button id="repeatBtn" class="btn btn-warning">🔁 Lặp lại</button>
@@ -287,13 +216,11 @@ Every line will be read as a separate sentence."></textarea>
             <button id="nextBtn" class="btn btn-secondary">Câu tiếp theo ➡</button>
             <button id="listenAllBtn" class="btn btn-success btn-wide">📖 Nghe cả đoạn văn</button>
         </div>
-
         <button id="finishBtn" class="btn btn-secondary btn-full">👁️ Kết thúc & Hiện lại văn bản</button>
-
         <div id="revealContainer" class="hidden">
             <label style="margin-top: 18px;">Văn bản bài khóa gốc:</label>
             <div id="revealText" class="result-box"></div>
-            <button id="editAgainBtn" class="btn btn-primary btn-full" style="margin-top: 12px;">✏️ Quay lại chọn bài / Chỉnh sửa</button>
+            <button id="editAgainBtn" class="btn btn-primary btn-full" style="margin-top: 12px;">✏️ Quay lại chọn bài</button>
         </div>
     </div>
 </div>
@@ -304,10 +231,9 @@ Every line will be read as a separate sentence."></textarea>
     const voiceSelect = document.getElementById('voiceSelect');
     const repeatCountInput = document.getElementById('repeatCount');
     const speechRateSelect = document.getElementById('speechRate');
-
     const savedLessonsSelect = document.getElementById('savedLessonsSelect');
-    const loadLessonBtn = document.getElementById('loadLessonBtn');
     const deleteLessonBtn = document.getElementById('deleteLessonBtn');
+    const syncStatus = document.getElementById('syncStatus');
     const lessonTitleInput = document.getElementById('lessonTitle');
     const saveLessonBtn = document.getElementById('saveLessonBtn');
     const lessonText = document.getElementById('lessonText');
@@ -330,223 +256,173 @@ Every line will be read as a separate sentence."></textarea>
     let voices = [];
     let sentences = [];
     let currentIndex = 0;
-    let isPlaying = false;
     let stopFlag = false;
 
-    // --- QUẢN LÝ LƯU BÀI (localStorage) ---
-    function getSavedLessons() {
+    let remoteLessons = {};
+    let localLessons = {};
+
+    function getLocalLessons() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+        catch { return {}; }
+    }
+
+    function setLocalLessons(obj) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    }
+
+    async function fetchRemoteLessons() {
         try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch (e) {
-            return {};
+            const res = await fetch('./lessons.json', { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            remoteLessons = (data && typeof data === 'object') ? data : {};
+            syncStatus.textContent = `Đã tải ${Object.keys(remoteLessons).length} bài từ GitHub (lessons.json).`;
+        } catch (err) {
+            remoteLessons = {};
+            syncStatus.textContent = 'Không tải được lessons.json (chỉ dùng bài lưu trên máy này).';
         }
     }
 
-    function setSavedLessons(lessons) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
-    }
-
-    function renderSavedLessons(selectedTitle = '') {
-        const lessons = getSavedLessons();
-        const titles = Object.keys(lessons);
+    function renderLessonsDropdown(selectedKey = '') {
+        localLessons = getLocalLessons();
         savedLessonsSelect.innerHTML = '';
-
-        if (titles.length === 0) {
-            const opt = document.createElement('option');
-            opt.value = '';
-            opt.textContent = '-- Chưa có bài nào được lưu --';
-            savedLessonsSelect.appendChild(opt);
-            loadLessonBtn.disabled = true;
-            deleteLessonBtn.disabled = true;
-            return;
-        }
 
         const placeholder = document.createElement('option');
         placeholder.value = '';
-        placeholder.textContent = `-- Chọn bài học (${titles.length} bài đã lưu) --`;
+        placeholder.textContent = '-- Chọn bài học --';
         savedLessonsSelect.appendChild(placeholder);
 
-        titles.forEach(title => {
+        const remoteKeys = Object.keys(remoteLessons);
+        const localKeys = Object.keys(localLessons);
+
+        remoteKeys.forEach(title => {
+            const key = 'gh::' + title;
             const opt = document.createElement('option');
-            opt.value = title;
-            opt.textContent = title;
-            if (title === selectedTitle) opt.selected = true;
+            opt.value = key;
+            opt.textContent = `[GitHub] ${title}`;
+            if (key === selectedKey) opt.selected = true;
             savedLessonsSelect.appendChild(opt);
         });
 
-        loadLessonBtn.disabled = false;
-        deleteLessonBtn.disabled = false;
+        localKeys.forEach(title => {
+            const key = 'local::' + title;
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = `[Máy này] ${title}`;
+            if (key === selectedKey) opt.selected = true;
+            savedLessonsSelect.appendChild(opt);
+        });
+
+        deleteLessonBtn.disabled = !savedLessonsSelect.value.startsWith('local::');
     }
+
+    savedLessonsSelect.addEventListener('change', () => {
+        const val = savedLessonsSelect.value;
+        deleteLessonBtn.disabled = !val.startsWith('local::');
+        if (!val) return;
+
+        if (val.startsWith('gh::')) {
+            const title = val.slice(4);
+            lessonTitleInput.value = title;
+            lessonText.value = remoteLessons[title] || '';
+        } else if (val.startsWith('local::')) {
+            const title = val.slice(7);
+            lessonTitleInput.value = title;
+            lessonText.value = localLessons[title] || '';
+        }
+    });
 
     saveLessonBtn.addEventListener('click', () => {
         const title = lessonTitleInput.value.trim();
         const content = lessonText.value.trim();
-
-        if (!title) {
-            alert('Vui lòng nhập tên bài học trước khi lưu!');
-            lessonTitleInput.focus();
+        if (!title || !content) {
+            alert('Nhập đủ tên bài và nội dung trước khi lưu!');
             return;
         }
-        if (!content) {
-            alert('Vui lòng nhập nội dung bài khóa trước khi lưu!');
-            lessonText.focus();
-            return;
-        }
-
-        const lessons = getSavedLessons();
-        lessons[title] = content;
-        setSavedLessons(lessons);
-        renderSavedLessons(title);
-        alert(`Đã lưu bài "${title}" thành công!`);
-    });
-
-    loadLessonBtn.addEventListener('click', () => {
-        const title = savedLessonsSelect.value;
-        if (!title) {
-            alert('Vui lòng chọn một bài trong danh sách!');
-            return;
-        }
-        const lessons = getSavedLessons();
-        if (lessons[title] !== undefined) {
-            lessonTitleInput.value = title;
-            lessonText.value = lessons[title];
-        }
-    });
-
-    savedLessonsSelect.addEventListener('change', () => {
-        const title = savedLessonsSelect.value;
-        if (!title) return;
-        const lessons = getSavedLessons();
-        if (lessons[title] !== undefined) {
-            lessonTitleInput.value = title;
-            lessonText.value = lessons[title];
-        }
+        const current = getLocalLessons();
+        current[title] = content;
+        setLocalLessons(current);
+        renderLessonsDropdown('local::' + title);
+        alert(`Đã lưu "${title}" trên máy này.`);
     });
 
     deleteLessonBtn.addEventListener('click', () => {
-        const title = savedLessonsSelect.value;
-        if (!title) {
-            alert('Vui lòng chọn bài cần xóa!');
-            return;
-        }
-        if (confirm(`Bạn có chắc muốn xóa bài "${title}"?`)) {
-            const lessons = getSavedLessons();
-            delete lessons[title];
-            setSavedLessons(lessons);
-            renderSavedLessons();
-            if (lessonTitleInput.value.trim() === title) {
-                lessonTitleInput.value = '';
-                lessonText.value = '';
-            }
-        }
+        const val = savedLessonsSelect.value;
+        if (!val.startsWith('local::')) return;
+        const title = val.slice(7);
+        if (!confirm(`Xóa bài "${title}" khỏi máy này?`)) return;
+        const current = getLocalLessons();
+        delete current[title];
+        setLocalLessons(current);
+        renderLessonsDropdown('');
     });
 
-    // --- XỬ LÝ GIỌNG ĐỌC ---
     function loadVoices() {
         voices = window.speechSynthesis.getVoices();
         voiceSelect.innerHTML = '';
-
-        const sortedVoices = [...voices].sort((a, b) => {
-            if (a.lang.startsWith('en-US') && !b.lang.startsWith('en-US')) return -1;
-            if (!a.lang.startsWith('en-US') && b.lang.startsWith('en-US')) return 1;
-            return a.lang.localeCompare(b.lang);
-        });
-
-        sortedVoices.forEach(voice => {
-            const option = document.createElement('option');
-            option.textContent = `${voice.name} (${voice.lang})`;
-            option.value = voice.name;
-            voiceSelect.appendChild(option);
+        voices.forEach(voice => {
+            const opt = document.createElement('option');
+            opt.textContent = `${voice.name} (${voice.lang})`;
+            opt.value = voice.name;
+            voiceSelect.appendChild(opt);
         });
     }
-
     loadVoices();
-    if (speechSynthesis.onvoiceschanged !== undefined) {
-        speechSynthesis.onvoiceschanged = loadVoices;
-    }
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
 
     function stopSpeech() {
         stopFlag = true;
         window.speechSynthesis.cancel();
-        isPlaying = false;
     }
 
     function speakOnce(text) {
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
             const utterance = new SpeechSynthesisUtterance(text);
-            const selectedVoiceName = voiceSelect.value;
-            const matchedVoice = voices.find(v => v.name === selectedVoiceName);
-            if (matchedVoice) {
-                utterance.voice = matchedVoice;
-                utterance.lang = matchedVoice.lang;
-            }
+            const matched = voices.find(v => v.name === voiceSelect.value);
+            if (matched) { utterance.voice = matched; utterance.lang = matched.lang; }
             utterance.rate = parseFloat(speechRateSelect.value) || 1.0;
-
-            utterance.onend = () => resolve();
-            utterance.onerror = () => resolve();
-
+            utterance.onend = resolve;
+            utterance.onerror = resolve;
             window.speechSynthesis.speak(utterance);
         });
     }
 
-    function sleep(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     async function playCurrentSentence() {
-        if (sentences.length === 0) return;
+        if (!sentences.length) return;
         stopSpeech();
         stopFlag = false;
-        isPlaying = true;
-
         const text = sentences[currentIndex];
         const repeats = Math.max(1, parseInt(repeatCountInput.value) || 1);
-
         for (let i = 1; i <= repeats; i++) {
             if (stopFlag) break;
-            statusBox.textContent = `Câu ${currentIndex + 1} / ${sentences.length} — Đang đọc (Lần ${i}/${repeats})`;
+            statusBox.textContent = `Câu ${currentIndex + 1} / ${sentences.length} — Lần ${i}/${repeats}`;
             await speakOnce(text);
-            if (i < repeats && !stopFlag) {
-                await sleep(1200);
-            }
+            if (i < repeats && !stopFlag) await sleep(1200);
         }
-
         if (!stopFlag) updateStatus();
-        isPlaying = false;
     }
 
     async function playFullParagraph() {
-        if (sentences.length === 0) return;
+        if (!sentences.length) return;
         stopSpeech();
         stopFlag = false;
-        isPlaying = true;
-
-        statusBox.textContent = `Đang đọc toàn bộ đoạn văn (${sentences.length} câu)...`;
+        statusBox.textContent = `Đang đọc toàn bộ (${sentences.length} câu)...`;
         await speakOnce(sentences.join('. '));
-
         if (!stopFlag) updateStatus();
-        isPlaying = false;
     }
 
     function updateStatus() {
         statusBox.textContent = `Câu hiện tại: ${currentIndex + 1} / ${sentences.length}`;
-        prevBtn.disabled = (currentIndex === 0);
-        nextBtn.disabled = (currentIndex >= sentences.length - 1);
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex >= sentences.length - 1;
     }
 
     startBtn.addEventListener('click', () => {
-        const rawText = lessonText.value.trim();
-        if (!rawText) {
-            alert('Vui lòng chọn một bài đã lưu hoặc nhập bài khóa mới!');
-            return;
-        }
-
-        sentences = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
-        if (sentences.length === 0) {
-            alert('Không tìm thấy câu hợp lệ!');
-            return;
-        }
-
+        const raw = lessonText.value.trim();
+        if (!raw) { alert('Chưa có nội dung bài khóa!'); return; }
+        sentences = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         currentIndex = 0;
         inputSection.classList.add('hidden');
         practiceSection.classList.remove('hidden');
@@ -556,43 +432,25 @@ Every line will be read as a separate sentence."></textarea>
 
     listenBtn.addEventListener('click', playCurrentSentence);
     repeatBtn.addEventListener('click', playCurrentSentence);
-
-    prevBtn.addEventListener('click', () => {
-        if (currentIndex > 0) {
-            stopSpeech();
-            currentIndex--;
-            updateStatus();
-            playCurrentSentence();
-        }
-    });
-
-    nextBtn.addEventListener('click', () => {
-        if (currentIndex < sentences.length - 1) {
-            stopSpeech();
-            currentIndex++;
-            updateStatus();
-            playCurrentSentence();
-        }
-    });
-
+    prevBtn.addEventListener('click', () => { if (currentIndex > 0) { stopSpeech(); currentIndex--; updateStatus(); playCurrentSentence(); } });
+    nextBtn.addEventListener('click', () => { if (currentIndex < sentences.length - 1) { stopSpeech(); currentIndex++; updateStatus(); playCurrentSentence(); } });
     listenAllBtn.addEventListener('click', playFullParagraph);
-
     finishBtn.addEventListener('click', () => {
         stopSpeech();
         revealText.textContent = sentences.join('\n');
         revealContainer.classList.remove('hidden');
-        statusBox.textContent = 'Đã kết thúc! Hãy kiểm tra lại bài viết của bạn.';
+        statusBox.textContent = 'Đã kết thúc! Kiểm tra lại bài viết.';
     });
-
     editAgainBtn.addEventListener('click', () => {
         stopSpeech();
         practiceSection.classList.add('hidden');
         inputSection.classList.remove('hidden');
     });
 
-    // Khởi tạo danh sách bài đã lưu khi vừa mở trang
-    renderSavedLessons();
+    (async function init() {
+        await fetchRemoteLessons();
+        renderLessonsDropdown();
+    })();
 </script>
-
 </body>
 </html>
