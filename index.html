@@ -11,6 +11,7 @@
             --secondary: #475569;
             --success: #16a34a;
             --warning: #d97706;
+            --danger: #dc2626;
             --bg: #f8fafc;
             --card: #ffffff;
             --text: #1e293b;
@@ -61,21 +62,25 @@
             font-size: 0.95rem;
         }
 
-        textarea {
+        input[type="text"], textarea, input[type="number"], select {
             width: 100%;
-            height: 180px;
-            padding: 12px;
+            padding: 9px 10px;
             border: 1px solid var(--border);
             border-radius: 8px;
-            font-size: 1rem;
-            line-height: 1.5;
-            resize: vertical;
+            font-size: 0.95rem;
             outline: none;
+            background: #fff;
         }
 
-        textarea:focus {
+        input[type="text"]:focus, textarea:focus, input[type="number"]:focus, select:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        textarea {
+            height: 170px;
+            line-height: 1.5;
+            resize: vertical;
         }
 
         .settings-row {
@@ -87,17 +92,39 @@
 
         .setting-item {
             flex: 1;
-            min-width: 140px;
+            min-width: 130px;
         }
 
-        input[type="number"], select {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid var(--border);
+        .saved-lessons-box {
+            background: #f1f5f9;
+            padding: 14px;
             border-radius: 8px;
-            font-size: 0.95rem;
-            outline: none;
-            background: #fff;
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+        }
+
+        .saved-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .saved-row select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .save-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .save-input-row input {
+            flex: 1;
+            min-width: 180px;
         }
 
         .btn {
@@ -105,24 +132,19 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 10px 16px;
+            padding: 9px 14px;
             border: none;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.93rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
             color: white;
+            white-space: nowrap;
         }
 
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .btn-primary { background-color: var(--primary); }
         .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
@@ -135,6 +157,9 @@
 
         .btn-warning { background-color: var(--warning); }
         .btn-warning:hover:not(:disabled) { background-color: #b45309; }
+
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover:not(:disabled) { background-color: #b91c1c; }
 
         .btn-full {
             width: 100%;
@@ -165,9 +190,7 @@
             grid-column: span 2;
         }
 
-        .hidden {
-            display: none !important;
-        }
+        .hidden { display: none !important; }
 
         .note {
             font-size: 0.85rem;
@@ -187,12 +210,8 @@
         }
 
         @media (max-width: 480px) {
-            .controls-grid {
-                grid-template-columns: 1fr;
-            }
-            .controls-grid .btn-wide {
-                grid-column: span 1;
-            }
+            .controls-grid { grid-template-columns: 1fr; }
+            .controls-grid .btn-wide { grid-column: span 1; }
         }
     </style>
 </head>
@@ -201,17 +220,17 @@
 <div class="container">
     <h1>Luyện Viết Chính Tả</h1>
 
-    <!-- Phần cài đặt chung -->
+    <!-- Cài đặt giọng đọc -->
     <div class="settings-row">
         <div class="setting-item">
             <label for="voiceSelect">Giọng đọc:</label>
             <select id="voiceSelect"></select>
         </div>
-        <div class="setting-item" style="max-width: 120px;">
+        <div class="setting-item" style="max-width: 125px;">
             <label for="repeatCount">Số lần lặp/câu:</label>
             <input type="number" id="repeatCount" value="2" min="1" max="20">
         </div>
-        <div class="setting-item" style="max-width: 120px;">
+        <div class="setting-item" style="max-width: 135px;">
             <label for="speechRate">Tốc độ đọc:</label>
             <select id="speechRate">
                 <option value="0.6">0.6x (Rất chậm)</option>
@@ -222,16 +241,36 @@
         </div>
     </div>
 
-    <!-- Khu vực nhập văn bản (Sẽ ẩn khi nhấn Bắt đầu) -->
+    <!-- Khu vực chọn & nhập bài khóa -->
     <div id="inputSection" class="section">
-        <label for="lessonText">Nhập bài khóa (mỗi câu 1 dòng):</label>
+        <!-- Danh sách bài đã lưu -->
+        <div class="saved-lessons-box">
+            <label for="savedLessonsSelect">📚 Chọn bài đã lưu:</label>
+            <div class="saved-row">
+                <select id="savedLessonsSelect">
+                    <option value="">-- Chưa có bài nào được lưu --</option>
+                </select>
+                <button id="loadLessonBtn" class="btn btn-primary" type="button">Tải bài</button>
+                <button id="deleteLessonBtn" class="btn btn-danger" type="button">Xóa</button>
+            </div>
+        </div>
+
+        <!-- Tên bài & lưu -->
+        <label for="lessonTitle">Tên bài học (để lưu lại cho lần sau):</label>
+        <div class="save-input-row">
+            <input type="text" id="lessonTitle" placeholder="Ví dụ: Bài 1 - Giao tiếp cơ bản">
+            <button id="saveLessonBtn" class="btn btn-success" type="button">💾 Lưu bài này</button>
+        </div>
+
+        <label for="lessonText">Nội dung bài khóa (mỗi câu 1 dòng):</label>
         <textarea id="lessonText" placeholder="Ví dụ:
 Hello, how are you today?
 I am practicing my English dictation skills.
 Every line will be read as a separate sentence."></textarea>
-        <p class="note">Mẹo: Nhấn Enter xuống dòng để tách thành từng câu riêng biệt.</p>
+        <p class="note">Mẹo: Dữ liệu được lưu ngay trên trình duyệt của bạn. Nhấn Enter xuống dòng để tách từng câu.</p>
+
         <div style="margin-top: 14px;">
-            <button id="startBtn" class="btn btn-primary btn-full">Bắt đầu luyện nghe & viết</button>
+            <button id="startBtn" class="btn btn-primary btn-full">▶ Bắt đầu luyện nghe & viết</button>
         </div>
     </div>
 
@@ -249,24 +288,30 @@ Every line will be read as a separate sentence."></textarea>
             <button id="listenAllBtn" class="btn btn-success btn-wide">📖 Nghe cả đoạn văn</button>
         </div>
 
-        <div style="display: flex; gap: 10px;">
-            <button id="finishBtn" class="btn btn-secondary btn-full">👁️ Kết thúc & Hiện lại văn bản</button>
-        </div>
+        <button id="finishBtn" class="btn btn-secondary btn-full">👁️ Kết thúc & Hiện lại văn bản</button>
 
-        <!-- Vùng hiển thị lại văn bản khi nhấn Kết thúc -->
         <div id="revealContainer" class="hidden">
             <label style="margin-top: 18px;">Văn bản bài khóa gốc:</label>
             <div id="revealText" class="result-box"></div>
-            <button id="editAgainBtn" class="btn btn-primary btn-full" style="margin-top: 12px;">✏️ Quay lại chỉnh sửa / Bài mới</button>
+            <button id="editAgainBtn" class="btn btn-primary btn-full" style="margin-top: 12px;">✏️ Quay lại chọn bài / Chỉnh sửa</button>
         </div>
     </div>
 </div>
 
 <script>
+    const STORAGE_KEY = 'dictation_saved_lessons_v1';
+
     const voiceSelect = document.getElementById('voiceSelect');
     const repeatCountInput = document.getElementById('repeatCount');
     const speechRateSelect = document.getElementById('speechRate');
+
+    const savedLessonsSelect = document.getElementById('savedLessonsSelect');
+    const loadLessonBtn = document.getElementById('loadLessonBtn');
+    const deleteLessonBtn = document.getElementById('deleteLessonBtn');
+    const lessonTitleInput = document.getElementById('lessonTitle');
+    const saveLessonBtn = document.getElementById('saveLessonBtn');
     const lessonText = document.getElementById('lessonText');
+
     const inputSection = document.getElementById('inputSection');
     const practiceSection = document.getElementById('practiceSection');
     const statusBox = document.getElementById('statusBox');
@@ -288,19 +333,126 @@ Every line will be read as a separate sentence."></textarea>
     let isPlaying = false;
     let stopFlag = false;
 
-    // Tải danh sách giọng đọc của trình duyệt
+    // --- QUẢN LÝ LƯU BÀI (localStorage) ---
+    function getSavedLessons() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function setSavedLessons(lessons) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
+    }
+
+    function renderSavedLessons(selectedTitle = '') {
+        const lessons = getSavedLessons();
+        const titles = Object.keys(lessons);
+        savedLessonsSelect.innerHTML = '';
+
+        if (titles.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '-- Chưa có bài nào được lưu --';
+            savedLessonsSelect.appendChild(opt);
+            loadLessonBtn.disabled = true;
+            deleteLessonBtn.disabled = true;
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = `-- Chọn bài học (${titles.length} bài đã lưu) --`;
+        savedLessonsSelect.appendChild(placeholder);
+
+        titles.forEach(title => {
+            const opt = document.createElement('option');
+            opt.value = title;
+            opt.textContent = title;
+            if (title === selectedTitle) opt.selected = true;
+            savedLessonsSelect.appendChild(opt);
+        });
+
+        loadLessonBtn.disabled = false;
+        deleteLessonBtn.disabled = false;
+    }
+
+    saveLessonBtn.addEventListener('click', () => {
+        const title = lessonTitleInput.value.trim();
+        const content = lessonText.value.trim();
+
+        if (!title) {
+            alert('Vui lòng nhập tên bài học trước khi lưu!');
+            lessonTitleInput.focus();
+            return;
+        }
+        if (!content) {
+            alert('Vui lòng nhập nội dung bài khóa trước khi lưu!');
+            lessonText.focus();
+            return;
+        }
+
+        const lessons = getSavedLessons();
+        lessons[title] = content;
+        setSavedLessons(lessons);
+        renderSavedLessons(title);
+        alert(`Đã lưu bài "${title}" thành công!`);
+    });
+
+    loadLessonBtn.addEventListener('click', () => {
+        const title = savedLessonsSelect.value;
+        if (!title) {
+            alert('Vui lòng chọn một bài trong danh sách!');
+            return;
+        }
+        const lessons = getSavedLessons();
+        if (lessons[title] !== undefined) {
+            lessonTitleInput.value = title;
+            lessonText.value = lessons[title];
+        }
+    });
+
+    savedLessonsSelect.addEventListener('change', () => {
+        const title = savedLessonsSelect.value;
+        if (!title) return;
+        const lessons = getSavedLessons();
+        if (lessons[title] !== undefined) {
+            lessonTitleInput.value = title;
+            lessonText.value = lessons[title];
+        }
+    });
+
+    deleteLessonBtn.addEventListener('click', () => {
+        const title = savedLessonsSelect.value;
+        if (!title) {
+            alert('Vui lòng chọn bài cần xóa!');
+            return;
+        }
+        if (confirm(`Bạn có chắc muốn xóa bài "${title}"?`)) {
+            const lessons = getSavedLessons();
+            delete lessons[title];
+            setSavedLessons(lessons);
+            renderSavedLessons();
+            if (lessonTitleInput.value.trim() === title) {
+                lessonTitleInput.value = '';
+                lessonText.value = '';
+            }
+        }
+    });
+
+    // --- XỬ LÝ GIỌNG ĐỌC ---
     function loadVoices() {
         voices = window.speechSynthesis.getVoices();
         voiceSelect.innerHTML = '';
 
-        // Ưu tiên đưa các giọng en-US hoặc vi-VN lên đầu cho dễ chọn
         const sortedVoices = [...voices].sort((a, b) => {
             if (a.lang.startsWith('en-US') && !b.lang.startsWith('en-US')) return -1;
             if (!a.lang.startsWith('en-US') && b.lang.startsWith('en-US')) return 1;
             return a.lang.localeCompare(b.lang);
         });
 
-        sortedVoices.forEach((voice, index) => {
+        sortedVoices.forEach(voice => {
             const option = document.createElement('option');
             option.textContent = `${voice.name} (${voice.lang})`;
             option.value = voice.name;
@@ -313,14 +465,12 @@ Every line will be read as a separate sentence."></textarea>
         speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    // Dừng âm thanh hiện tại
     function stopSpeech() {
         stopFlag = true;
         window.speechSynthesis.cancel();
         isPlaying = false;
     }
 
-    // Hàm đọc 1 chuỗi văn bản trả về Promise
     function speakOnce(text) {
         return new Promise((resolve) => {
             const utterance = new SpeechSynthesisUtterance(text);
@@ -339,12 +489,10 @@ Every line will be read as a separate sentence."></textarea>
         });
     }
 
-    // Hàm nghỉ giữa các lần lặp (ms)
     function sleep(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    // Đọc câu hiện tại theo số lần lặp lại đã nhập
     async function playCurrentSentence() {
         if (sentences.length === 0) return;
         stopSpeech();
@@ -359,17 +507,14 @@ Every line will be read as a separate sentence."></textarea>
             statusBox.textContent = `Câu ${currentIndex + 1} / ${sentences.length} — Đang đọc (Lần ${i}/${repeats})`;
             await speakOnce(text);
             if (i < repeats && !stopFlag) {
-                await sleep(1200); // Nghỉ 1.2 giây giữa mỗi lần lặp
+                await sleep(1200);
             }
         }
 
-        if (!stopFlag) {
-            updateStatus();
-        }
+        if (!stopFlag) updateStatus();
         isPlaying = false;
     }
 
-    // Đọc cả đoạn văn liền mạch
     async function playFullParagraph() {
         if (sentences.length === 0) return;
         stopSpeech();
@@ -377,12 +522,9 @@ Every line will be read as a separate sentence."></textarea>
         isPlaying = true;
 
         statusBox.textContent = `Đang đọc toàn bộ đoạn văn (${sentences.length} câu)...`;
-        const fullText = sentences.join('. ');
-        await speakOnce(fullText);
+        await speakOnce(sentences.join('. '));
 
-        if (!stopFlag) {
-            updateStatus();
-        }
+        if (!stopFlag) updateStatus();
         isPlaying = false;
     }
 
@@ -392,15 +534,13 @@ Every line will be read as a separate sentence."></textarea>
         nextBtn.disabled = (currentIndex >= sentences.length - 1);
     }
 
-    // Bắt đầu bài học
     startBtn.addEventListener('click', () => {
         const rawText = lessonText.value.trim();
         if (!rawText) {
-            alert('Vui lòng nhập bài khóa trước khi bắt đầu!');
+            alert('Vui lòng chọn một bài đã lưu hoặc nhập bài khóa mới!');
             return;
         }
 
-        // Tách câu theo từng dòng và bỏ dòng trống
         sentences = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
         if (sentences.length === 0) {
             alert('Không tìm thấy câu hợp lệ!');
@@ -437,7 +577,6 @@ Every line will be read as a separate sentence."></textarea>
 
     listenAllBtn.addEventListener('click', playFullParagraph);
 
-    // Kết thúc và hiện lại đoạn text
     finishBtn.addEventListener('click', () => {
         stopSpeech();
         revealText.textContent = sentences.join('\n');
@@ -445,12 +584,14 @@ Every line will be read as a separate sentence."></textarea>
         statusBox.textContent = 'Đã kết thúc! Hãy kiểm tra lại bài viết của bạn.';
     });
 
-    // Quay lại màn hình nhập văn bản
     editAgainBtn.addEventListener('click', () => {
         stopSpeech();
         practiceSection.classList.add('hidden');
         inputSection.classList.remove('hidden');
     });
+
+    // Khởi tạo danh sách bài đã lưu khi vừa mở trang
+    renderSavedLessons();
 </script>
 
 </body>
